@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard — Shizentai & Fisio</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f5f5f3;
+    --bg3: #ededea;
+    --bg-info: #e6f1fb;
+    --bg-danger: #fcebeb;
+    --text: #1a1a19;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --text-info: #185fa5;
+    --text-danger: #a32d2d;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg2: #262624;
+      --bg3: #2e2e2b;
+      --bg-info: #042c53;
+      --bg-danger: #501313;
+      --text: #f0ede8;
+      --text2: #b4b2a9;
+      --text3: #888780;
+      --text-info: #85b7eb;
+      --text-danger: #f09595;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.2);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg2);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1rem;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  header h1 { font-size: 16px; font-weight: 500; }
+  header span { font-size: 12px; color: var(--text3); }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1rem;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .tab {
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -0.5px;
+    font-family: var(--font);
+  }
+
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+  .tab .cnt { font-size: 11px; color: var(--text3); margin-left: 5px; font-weight: 400; }
+
+  .braindump {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    margin-bottom: 1rem;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .braindump input {
+    flex: 1;
+    min-width: 180px;
+    border: 0.5px solid var(--border);
+    background: var(--bg2);
+    border-radius: var(--radius-md);
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: var(--font);
+    color: var(--text);
+    outline: none;
+  }
+
+  .braindump input:focus { border-color: var(--border2); }
+
+  select {
+    border: 0.5px solid var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    outline: none;
+  }
+
+  button {
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 7px 14px;
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+
+  button:hover { background: var(--bg3); }
+  button:active { transform: scale(0.98); }
+
+  .focus-banner {
+    background: var(--bg-info);
+    border-radius: var(--radius-lg);
+    padding: 10px 14px;
+    margin-bottom: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-info);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+  }
+
+  .top-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 700px) {
+    .top-grid, .bottom-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .col {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.1s, background 0.1s;
+  }
+
+  .col.drag-over { border-color: var(--text-info); background: var(--bg-info); }
+  .col.focus { background: var(--bg2); }
+
+  .col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .col-head h3 { font-size: 13px; font-weight: 500; color: var(--text); }
+
+  .col-cnt {
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--bg3);
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+
+  .cards { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+  .card {
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    cursor: grab;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    user-select: none;
+  }
+
+  .col.focus .card { background: var(--bg); }
+  .card:active { cursor: grabbing; }
+  .card.dragging { opacity: 0.35; }
+  .card .txt { flex: 1; word-break: break-word; color: var(--text); }
+  .card .due { font-size: 10px; color: var(--text3); margin-top: 3px; }
+  .card .due.overdue { color: var(--text-danger); }
+
+  .card .del {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    font-size: 16px;
+    padding: 0;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.1s;
+  }
+
+  .card .del:hover { color: var(--text-danger); background: none; }
+
+  .empty {
+    font-size: 12px;
+    color: var(--text3);
+    text-align: center;
+    padding: 16px 0;
+    font-style: italic;
+  }
+
+  .toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 0.5rem;
+  }
+
+  .toolbar button { font-size: 12px; padding: 5px 10px; }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .modal {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    width: 300px;
+    border: 0.5px solid var(--border2);
+  }
+
+  .modal h4 { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+  .modal p { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+
+  .modal input[type="date"] {
+    width: 100%;
+    border: 0.5px solid var(--border);
+    background: var(--bg2);
+    color: var(--text);
+    border-radius: var(--radius-md);
+    padding: 7px 10px;
+    font-size: 13px;
+    font-family: var(--font);
+    outline: none;
+    margin-bottom: 14px;
+  }
+
+  .modal-buttons { display: flex; gap: 8px; justify-content: flex-end; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Dashboard — Shizentai & Fisio</h1>
+  <span id="today-date"></span>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="braindump">
+  <input id="bd-input" placeholder="Brain dump: tarefa rápida, ideia, projeto…" />
+  <select id="bd-cat">
+    <option value="rapidas">Rápida (&lt;5min)</option>
+    <option value="curto">Curto prazo (semana)</option>
+    <option value="medio">Médio (mês)</option>
+    <option value="longo">Longo (trimestre+)</option>
+    <option value="projetos">Projeto</option>
+    <option value="ideias">Ideia</option>
+    <option value="aguardando">Aguardando</option>
+    <option value="rotinas">Rotina</option>
+  </select>
+  <button id="bd-add">Adicionar</button>
+</div>
+
+<div class="focus-banner" id="focus-banner" style="display:none;">
+  <span><b id="focus-count">0</b> itens em foco hoje</span>
+  <span id="focus-label" style="font-size:12px;"></span>
+</div>
+
+<p class="section-label">Foco do dia</p>
+<div class="top-grid" id="top-grid"></div>
+
+<p class="section-label">Panorama</p>
+<div class="bottom-grid" id="bottom-grid"></div>
+
+<div class="toolbar">
+  <button id="export-btn">Exportar JSON</button>
+  <button id="import-btn">Importar JSON</button>
+  <button id="reset-btn">Zerar aba</button>
+</div>
+
+<input type="file" id="import-file" accept=".json" style="display:none" />
+
+<script>
+(() => {
+  const STORAGE_KEY = 'shizentai-dashboard-v1';
+  const TAB_KEY = 'shizentai-dashboard-tab';
+
+  const TABS = [
+    { id: 'ct', label: 'CT Shizentai' },
+    { id: 'fisio', label: 'Fisio' },
+    { id: 'pessoal', label: 'Pessoal' }
+  ];
+
+  const CATS = [
+    { id: 'rapidas', label: 'Rápidas (<5min)', focus: true },
+    { id: 'curto', label: 'Curto prazo (semana)', focus: true },
+    { id: 'medio', label: 'Médio prazo (mês)' },
+    { id: 'longo', label: 'Longo prazo (trimestre+)' },
+    { id: 'projetos', label: 'Projetos em andamento' },
+    { id: 'ideias', label: 'Ideias / Inspirações' },
+    { id: 'aguardando', label: 'Aguardando terceiros' },
+    { id: 'rotinas', label: 'Rotinas recorrentes' }
+  ];
+
+  let state = {};
+  let activeTab = 'ct';
+  let dragged = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch (e) {}
+    try {
+      const t = localStorage.getItem(TAB_KEY);
+      if (t) activeTab = t;
+    } catch (e) {}
+    ensureShape();
+  }
+
+  function ensureShape() {
+    TABS.forEach(t => {
+      if (!state[t.id]) state[t.id] = {};
+      CATS.forEach(c => { if (!state[t.id][c.id]) state[t.id][c.id] = []; });
+    });
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(TAB_KEY, activeTab);
+  }
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function countAll(tabId) {
+    return CATS.reduce((s, c) => s + (state[tabId][c.id]?.length || 0), 0);
+  }
+
+  function escape(s) {
+    return s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function fmtDue(iso) {
+    if (!iso) return null;
+    const d = new Date(iso + 'T00:00:00');
+    const today = new Date(); today.setHours(0,0,0,0);
+    const diff = Math.round((d - today) / 86400000);
+    const txt = d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+    if (diff < 0) return { txt: 'Atrasada: ' + txt, overdue: true };
+    if (diff === 0) return { txt: 'Hoje', overdue: false };
+    if (diff === 1) return { txt: 'Amanhã', overdue: false };
+    if (diff <= 7) return { txt: 'Em ' + diff + ' dias', overdue: false };
+    return { txt: txt, overdue: false };
+  }
+
+  function renderTabs() {
+    const el = document.getElementById('tabs');
+    el.innerHTML = '';
+    TABS.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'tab' + (t.id === activeTab ? ' active' : '');
+      b.innerHTML = escape(t.label) + '<span class="cnt">' + countAll(t.id) + '</span>';
+      b.onclick = () => { activeTab = t.id; saveState(); renderAll(); };
+      el.appendChild(b);
+    });
+  }
+
+  function renderCol(container, catId, isFocus) {
+    const cat = CATS.find(c => c.id === catId);
+    const items = state[activeTab][catId] || [];
+
+    const col = document.createElement('div');
+    col.className = 'col' + (isFocus ? ' focus' : '');
+    col.dataset.cat = catId;
+
+    const head = document.createElement('div');
+    head.className = 'col-head';
+    head.innerHTML = '<h3>' + escape(cat.label) + '</h3><span class="col-cnt">' + items.length + '</span>';
+    col.appendChild(head);
+
+    const cards = document.createElement('div');
+    cards.className = 'cards';
+
+    if (items.length === 0) {
+      cards.innerHTML = '<div class="empty">vazio</div>';
+    } else {
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.draggable = true;
+        card.dataset.id = it.id;
+        const due = fmtDue(it.due);
+        card.innerHTML =
+          '<div class="txt">' + escape(it.text) +
+          (due ? '<div class="due' + (due.overdue ? ' overdue' : '') + '">' + escape(due.txt) + '</div>' : '') +
+          '</div><button class="del" title="Remover">×</button>';
+
+        card.querySelector('.del').onclick = (e) => {
+          e.stopPropagation();
+          state[activeTab][catId] = state[activeTab][catId].filter(x => x.id !== it.id);
+          saveState();
+          renderAll();
+        };
+
+        card.addEventListener('dragstart', (e) => {
+          dragged = { id: it.id, from: catId };
+          setTimeout(() => card.classList.add('dragging'), 0);
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        card.addEventListener('dragend', () => card.classList.remove('dragging'));
+        cards.appendChild(card);
+      });
+    }
+
+    col.appendChild(cards);
+
+    col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('drag-over'); });
+    col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+    col.addEventListener('drop', (e) => {
+      e.preventDefault();
+      col.classList.remove('drag-over');
+      if (!dragged || dragged.from === catId) { dragged = null; return; }
+      const arr = state[activeTab][dragged.from];
+      const idx = arr.findIndex(x => x.id === dragged.id);
+      if (idx === -1) { dragged = null; return; }
+      const item = arr.splice(idx, 1)[0];
+      state[activeTab][catId].push(item);
+      const dated = ['curto','medio','longo'];
+      if (dated.includes(catId)) {
+        saveState();
+        renderAll();
+        askDate(item.id, catId);
+      } else {
+        item.due = null;
+        saveState();
+        renderAll();
+      }
+      dragged = null;
+    });
+
+    container.appendChild(col);
+  }
+
+  function askDate(id, catId) {
+    const bg = document.createElement('div');
+    bg.className = 'modal-bg';
+    const hint = catId === 'curto' ? 'essa semana' : catId === 'medio' ? 'próximo mês' : 'próximos 3 meses';
+    const catLabel = CATS.find(c => c.id === catId).label;
+
+    bg.innerHTML =
+      '<div class="modal">' +
+        '<h4>Ajustar prazo</h4>' +
+        '<p><b>' + escape(catLabel) + '</b> — sugestão: ' + hint + '</p>' +
+        '<input type="date" id="date-in" />' +
+        '<div class="modal-buttons">' +
+          '<button id="date-skip">Pular</button>' +
+          '<button id="date-ok">Salvar prazo</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(bg);
+
+    const today = new Date();
+    const suggest = new Date(today);
+    if (catId === 'curto') suggest.setDate(today.getDate() + 5);
+    else if (catId === 'medio') suggest.setDate(today.getDate() + 20);
+    else suggest.setDate(today.getDate() + 60);
+    document.getElementById('date-in').value = suggest.toISOString().slice(0, 10);
+
+    document.getElementById('date-skip').onclick = () => bg.remove();
+    document.getElementById('date-ok').onclick = () => {
+      const v = document.getElementById('date-in').value;
+      const it = state[activeTab][catId].find(x => x.id === id);
+      if (it && v) { it.due = v; saveState(); }
+      bg.remove();
+      renderAll();
+    };
+  }
+
+  function renderAll() {
+    renderTabs();
+    const top = document.getElementById('top-grid');
+    const bottom = document.getElementById('bottom-grid');
+    top.innerHTML = '';
+    bottom.innerHTML = '';
+
+    CATS.filter(c => c.focus).forEach(c => renderCol(top, c.id, true));
+    CATS.filter(c => !c.focus).forEach(c => renderCol(bottom, c.id, false));
+
+    const fc = CATS.filter(c => c.focus).reduce((s, c) => s + state[activeTab][c.id].length, 0);
+    const fb = document.getElementById('focus-banner');
+    if (fc > 0) {
+      fb.style.display = 'flex';
+      document.getElementById('focus-count').textContent = fc;
+      document.getElementById('focus-label').textContent =
+        new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+    } else {
+      fb.style.display = 'none';
+    }
+  }
+
+  document.getElementById('today-date').textContent =
+    new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+
+  document.getElementById('bd-add').onclick = () => {
+    const inp = document.getElementById('bd-input');
+    const cat = document.getElementById('bd-cat').value;
+    const text = inp.value.trim();
+    if (!text) return;
+    state[activeTab][cat].push({ id: uid(), text, due: null, created: Date.now() });
+    inp.value = '';
+    saveState();
+    renderAll();
+  };
+
+  document.getElementById('bd-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('bd-add').click();
+  });
+
+  document.getElementById('reset-btn').onclick = () => {
+    const label = TABS.find(t => t.id === activeTab).label;
+    if (!confirm('Zerar todas as tarefas da aba "' + label + '"?')) return;
+    CATS.forEach(c => state[activeTab][c.id] = []);
+    saveState();
+    renderAll();
+  };
+
+  document.getElementById('export-btn').onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    a.download = 'dashboard-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  document.getElementById('import-btn').onclick = () => {
+    document.getElementById('import-file').click();
+  };
+
+  document.getElementById('import-file').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (confirm('Substituir dados atuais pelo backup importado?')) {
+          state = imported;
+          ensureShape();
+          saveState();
+          renderAll();
+        }
+      } catch (err) {
+        alert('Arquivo inválido. Verifique se é um JSON exportado por este dashboard.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
